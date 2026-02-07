@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ABB Strategy Dashboard – Q4 2025 / Q1 2026</title>
+    <!-- Plotly CDN -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        :root {
+            /* ABB-inspired palette: red, dark grey, light grey, white */
+            --abb-red: #FF0000;
+            --abb-dark: #222222;
+            --abb-mid: #555555;
+            --abb-light: #f4f4f4;
+            --abb-white: #ffffff;
+            --abb-accent: #1f77b4;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--abb-light);
+            color: var(--abb-dark);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 20px 32px 20px;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--abb-white);
+            border-bottom: 4px solid var(--abb-red);
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-left h1 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 0.03em;
+        }
+
+        .header-left h1 span {
+            color: var(--abb-red);
+            font-weight: 800;
+        }
+
+        .header-left p {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            color: var(--abb-mid);
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 13px;
+            color: var(--abb-mid);
+        }
+
+        .header-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            margin-left: 6px;
+            border-radius: 4px;
+            border: 1px solid var(--abb-red);
+            color: var(--abb-red);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* LAYOUT GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            grid-gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--abb-white);
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--abb-mid);
+        }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--abb-mid);
+        }
+
+        /* KPI CARDS */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 10px 10px 8px 10px;
+            border-left: 3px solid var(--abb-red);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--abb-mid);
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .kpi-meta {
+            font-size: 11px;
+            color: var(--abb-mid);
+        }
+
+        .kpi-change {
+            font-weight: 600;
+        }
+
+        .kpi-up {
+            color: #1a7f37;
+        }
+
+        .kpi-down {
+            color: #b3261e;
+        }
+
+        /* CURRENT ISSUES */
+        .issues-list {
+            padding-left: 18px;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .issues-list li {
+            margin-bottom: 6px;
+        }
+
+        .issue-tag {
+            display: inline-block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #ffecec;
+            color: var(--abb-red);
+            margin-left: 6px;
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 18px;
+            font-size: 11px;
+            color: var(--abb-mid);
+        }
+
+        .source-link {
+            color: var(--abb-accent);
+            text-decoration: none;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <h1><span>ABB</span> Strategy Dashboard</h1>
+            <p>
+                Analytical lens: Head of Strategy &amp; Board Priorities
+                <span class="header-tag">Q4 2025 / Q1 2026</span>
+            </p>
+        </div>
+        <div class="header-right">
+            <div><strong>Ross Lawlor – 24111716</strong></div>
+            <div>Latest data: Q4 2025 earnings release (28 Jan 2026) and earnings call (29 Jan 2026)</div>
+        </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title">Key Performance Indicators – Q4 2025</div>
+            <div class="card-subtitle">All figures group-level, Q4 2025 vs Q3 2025 and Q4 2024</div>
+        </div>
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">Orders</div>
+                <div class="kpi-value">USD 10.3 bn</div>
+                <div class="kpi-meta">
+                    <span class="kpi-change kpi-up">+36% YoY</span> vs Q4 2024<br>
+                    <span class="kpi-change kpi-up">+~20% QoQ</span> vs Q3 2025
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Revenues</div>
+                <div class="kpi-value">USD 9.1 bn</div>
+                <div class="kpi-meta">
+                    <span class="kpi-change kpi-up">+13% YoY</span> vs Q4 2024<br>
+                    Flat QoQ vs Q3 2025
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Op. EBITA Margin (Q4)</div>
+                <div class="kpi-value">17.6%</div>
+                <div class="kpi-meta">
+                    <span class="kpi-change kpi-up">+100 bps YoY</span> vs Q4 2024<br>
+                    FY 2025: <span class="kpi-change kpi-up">19.0%</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Book-to-Bill</div>
+                <div class="kpi-value">1.14x</div>
+                <div class="kpi-meta">
+                    Record backlog; demand &gt; revenue<br>
+                    Underpins 2026 growth guidance
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN GRID -->
+    <div class="grid">
+        <!-- LEFT COLUMN: CHARTS -->
+        <div>
+            <!-- ORDERS TREND -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">Orders Trend – Last 6 Quarters</div>
+                    <div class="card-subtitle">Highlighting record Q4 2025 order intake</div>
+                </div>
+                <div id="ordersChart" style="width:100%;height:260px;"></div>
+            </section>
+
+            <!-- MARGIN TREND -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">Operational EBITA Margin – Last 6 Quarters</div>
+                    <div class="card-subtitle">Margin expansion despite tariffs and input cost inflation</div>
+                </div>
+                <div id="marginChart" style="width:100%;height:260px;"></div>
+            </section>
+        </div>
+
+        <!-- RIGHT COLUMN: CURRENT ISSUES -->
+        <aside>
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title">Current Strategic Issues (Last 90 Days)</div>
+                    <div class="card-subtitle">Focus: Board priorities for Q1 2026</div>
+                </div>
+                <ul class="issues-list">
+                    <li>
+                        Executing Robotics division divestment to SoftBank (EV USD 5.375 bn; gain ~USD 2.4 bn; separation and tax cash outflows up to ~USD 700 m) while removing stranded costs and redeploying proceeds at &gt;15–20% ROCE.<span class="issue-tag">Portfolio</span>
+                    </li>
+                    <li>
+                        Protecting operational EBITA margins (17.6% in Q4; 19.0% FY 2025) against tariffs and rising commodity costs, with ~7% of revenue (~USD 2.3 bn cost base) linked to copper, silver and e‑steel and a potential ~USD 230 m margin risk from a 10% price move.<span class="issue-tag">Margins</span>
+                    </li>
+                    <li>
+                        Scaling delivery capacity and risk management in AI‑ready data centers and energy‑control solutions so that rapid order growth (book‑to‑bill 1.14x) converts into profitable revenue without overstretching engineering resources or diluting margins.<span class="issue-tag">Growth</span>
+                    </li>
+                    <li>
+                        Managing leadership transition as CFO Timo Ihamuotila steps down on 1 Feb 2026, succeeded by Christian Nilsson, while sustaining investor confidence in capital allocation and Robotics transaction execution.<span class="issue-tag">Leadership</span>
+                    </li>
+                    <li>
+                        Monetising non‑core real estate (e.g., Zurich Oerlikon property sale, CHF ~290 m gain in Q1 2026) to support capital return (USD 2.0 bn buyback launching 9 Feb 2026) and strategic reinvestment capacity.<span class="issue-tag">Capital</span>
+                    </li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="footer">
+        <strong>Key data sources (Q4 2025 / last 90 days):</strong>
+        <ul>
+            <li>
+                ABB Q4 2025 results release, 28 Jan 2026 (orders, revenues, book‑to‑bill, margin).  
+                <a class="source-link" href="https://new.abb.com/news/detail/132985/q4-2025-results" target="_blank">
+                    https://new.abb.com/news/detail/132985/q4-2025-results
+                </a>
+            </li>
+            <li>
+                ABB Q4 2025 financial information and prior quarters (Q3 2025, Q2 2025, Q1 2025, Q4 2024, Q3 2024).  
+                <a class="source-link" href="https://global.abb/group/en/investors/quarterly-results" target="_blank">
+                    https://global.abb/group/en/investors/quarterly-results
+                </a>
+            </li>
+            <li>
+                ABB Q4 2025 earnings call transcript, 29 Jan 2026 (commodity exposure, ABB Way efficiencies, guidance).  
+                <a class="source-link" href="https://finance.yahoo.com/quote/ABBNY/earnings/ABBNY-Q4-2025-earnings_call-394273.html" target="_blank">
+                    https://finance.yahoo.com/quote/ABBNY/earnings/ABBNY-Q4-2025-earnings_call-394273.html
+                </a>
+            </li>
+            <li>
+                ABB releases on Robotics divestment, share buyback and Zurich property sale (Oct 2025 – Feb 2026).  
+                <a class="source-link" href="https://new.abb.com/news" target="_blank">
+                    https://new.abb.com/news
+                </a>
+            </li>
+        </ul>
+    </footer>
+</div>
+
+<script>
+    // === DATA (simplified & illustrative) ===
+    // Quarters (last 6, trailing)
+    const quarters = [
+        "Q3 2024",
+        "Q4 2024",
+        "Q1 2025",
+        "Q2 2025",
+        "Q3 2025",
+        "Q4 2025"
+    ];
+
+    // Approximate orders in USD bn (for visual/trend purposes)
+    const ordersData = [8.0, 8.1, 8.5, 8.7, 9.1, 10.3];
+
+    // Approximate operational EBITA margin (%) by quarter
+    const marginData = [16.0, 16.7, 17.2, 17.5, 18.3, 17.6];
+
+    // === ORDERS TREND CHART ===
+    const ordersTrace = {
+        x: quarters,
+        y: ordersData,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: { color: '#1f77b4', width: 3 },
+        marker: { size: 8 },
+        name: 'Orders (USD bn)'
+    };
+
+    // Highlight last point (Q4 2025)
+    const ordersHighlightTrace = {
+        x: [quarters[quarters.length - 1]],
+        y: [ordersData[ordersData.length - 1]],
+        mode: 'markers+text',
+        marker: { size: 11, color: '#FF0000' },
+        text: ['Q4 2025'],
+        textposition: 'top center',
+        name: 'Latest Quarter'
+    };
+
+    const ordersLayout = {
+        margin: { t: 20, r: 10, b: 40, l: 50 },
+        yaxis: {
+            title: 'Orders (USD bn)',
+            tickprefix: ' ',
+            gridcolor: '#e5e5e5'
+        },
+        xaxis: {
+            title: '',
+            tickangle: -30
+        },
+        showlegend: false,
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+    };
+
+    Plotly.newPlot('ordersChart', [ordersTrace, ordersHighlightTrace], ordersLayout, {displayModeBar: false});
+
+    // === MARGIN TREND CHART ===
+    const marginTrace = {
+        x: quarters,
+        y: marginData,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: { color: '#FF0000', width: 3 },
+        marker: { size: 8 },
+        name: 'Op. EBITA Margin'
+    };
+
+    const marginHighlightTrace = {
+        x: [quarters[quarters.length - 1]],
+        y: [marginData[marginData.length - 1]],
+        mode: 'markers+text',
+        marker: { size: 11, color: '#000000' },
+        text: ['Q4 2025'],
+        textposition: 'top center',
+        name: 'Latest Quarter'
+    };
+
+    const marginLayout = {
+        margin: { t: 20, r: 10, b: 40, l: 50 },
+        yaxis: {
+            title: 'Operational EBITA Margin (%)',
+            ticksuffix: '%',
+            gridcolor: '#e5e5e5',
+            range: [15, 19.5]
+        },
+        xaxis: {
+            title: '',
+            tickangle: -30
+        },
+        showlegend: false,
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+    };
+
+    Plotly.newPlot('marginChart', [marginTrace, marginHighlightTrace], marginLayout, {displayModeBar: false});
+</script>
+</body>
+</html>
